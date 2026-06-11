@@ -1,0 +1,741 @@
+@startuml
+class com.bms.service.export.PDFBoxExportServiceImpl {
+~ PDFBoxElements elements
++ ExportDO export(Quotation)
++ {static} void main(String[])
+}
+
+
+class com.bms.bmsapi.repository.model.ScopeOfWork {
+- Integer scopeOfWorkID
+- String scopeOfWorkName
+- String scopeOfWork
+}
+
+class com.bms.service.BasicDetailsServiceImpl {
+- BasicDetailsRepository basicDetailsRepository
++ List<BasicDetailsDTO> getAllBasicDetails()
++ void createBasicDetails(BasicDetailsDTO)
++ void updateBasicDetails(BasicDetailsDTO)
+}
+
+
+class com.bms.bmsapi.dto.LoginRequest {
+- String username
+- String password
+}
+
+class com.bms.bmsapi.controller.BasicDetailsController {
+- BasicDetailsService basicDetailsService
++ List<BasicDetailsDTO> getAllBasicDetails()
++ void createBasicDetails(BasicDetailsDTO)
++ void updateBasicDetails(BasicDetailsDTO)
+}
+
+
+class com.bms.bmsapi.repository.model.TermsAndConditions {
+- Integer termsAndConditionsID
+- String termsAndConditionsName
+- String termsAndConditions
+}
+
+class com.bms.bmsapi.dto.QuotationRevisionDTO {
+~ Integer revision
+~ Integer quotationID
+~ Date updatedDate
+}
+
+class com.bms.service.QuotationServiceImpl {
+~ QuotationRepository quotationRepo
+~ ClientRepository clientRepo
+~ ClientService clientService
+~ String refNumberFormat
+~ SimpleDateFormat dateFormat
+~ ExportService exportService
+~ ExportService excelExportService
++ ExportDO exportQuotation(int,String)
++ QuotationDTO getQuotation(Integer)
++ List<com.bms.bmsapi.dto.QuotationDTO> getQuotations()
++ QuotationDTO addClientDetailsForDTO(Quotation,QuotationDTO)
++ Quotation addClientDetailsForDO(Quotation,QuotationDTO,boolean)
++ QuotationDTO addParticularsForDTO(Quotation,QuotationDTO)
++ Quotation addParticularsForDO(Quotation,QuotationDTO)
++ QuotationDTO addScopeOfWorkForDTO(Quotation,QuotationDTO)
++ Quotation addScopeOfWorkDO(Quotation,QuotationDTO)
++ QuotationDTO addTermsAndConditionsForDTO(Quotation,QuotationDTO)
++ QuotationDTO addTermsAndConditionsDO(Quotation,QuotationDTO)
++ QuotationDTO addMotorDetailsForDTO(Quotation,QuotationDTO)
++ QuotationDTO addMotorDetailsDO(Quotation,QuotationDTO)
++ QuotationDTO createQuotation(QuotationDTO)
++ QuotationDTO updateQuotation(QuotationDTO)
+}
+
+
+interface com.bms.service.ClientService {
++ List<ClientDTO> getClients()
++ void updateClient(ClientDTO)
++ void createClient(ClientDTO)
++ ClientDTO getClient(Integer)
+}
+
+interface com.bms.service.QuotationService {
++ ExportDO exportQuotation(int,String)
++ List<QuotationDTO> getQuotations()
++ QuotationDTO getQuotation(Integer)
++ QuotationDTO createQuotation(QuotationDTO)
++ QuotationDTO updateQuotation(QuotationDTO)
+}
+
+class com.bms.service.export.PDFBoxElements {
++ void addRow(PDPageContentStream,GlobalSetting,int,float,float)
++ void addHeaderImage(PDPageContentStream,PDDocument,GlobalSetting)
++ void addHeadingAndDate(PDPageContentStream,GlobalSetting)
+}
+
+class com.bms.bmsapi.dto.ReportDTO {
+- int quotationID
+- String refNumber
+- Date createdDate
+- Date createdStartDate
+- Date createdEndDate
+- String clientName
+- String entity
+- String contactName
+- String email
+- String phone
+- String wattage
+- String volts
+- String rpm
+- String subject
+- int quantity
+- Double rate
+- Double amount
+- String status
+- String poNumber
+- String poAmount
+- Date poDate
+- Date poStartDate
+- Date poEndDate
+- String allFields
++ Object clone()
+}
+
+
+interface com.bms.service.export.ExportService {
++ {static} SimpleDateFormat format
++ {static} PdfName quotationEntity
++ {static} String fontLocation
++ {static} String fontName
+~ {static} Color tableHeadingColor
+~ {static} Color headerColor
++ ExportDO export(Quotation)
+}
+
+
+class com.bms.service.export.ITextLegacyExportServiceImpl {
+- String staticWebSiteURL
+- ITextLegacyHeaderFooterPageEvent event
+~ Color headerBackground
+~ Font headerTextFont
+~ Font rowsTextFont
+~ GrayColor bgColorDark
+~ GrayColor bgColorLight
+~ GrayColor bgColorTotal
++ ExportDO export(Quotation)
++ ExportDO exportToPDF(Quotation)
+- void addfooterSignatory(PdfWriter,Document,Quotation)
+- void addTermsAndConditions(PdfWriter,Document,Quotation)
+- void addScopeOfWork(Document,Quotation)
+- double getTotalAmout(Quotation)
+- void addSubject(Document,Quotation)
+- void addClientDetails(Document,PdfWriter,Quotation)
+- void addDate(Document,Quotation)
+- void addHeader(Document,Quotation,Entity)
+- void addMotorDetails(PdfWriter,Document,Quotation)
+- void addMotorDetailsTableHeader(PdfWriter,Document,float[])
+- void addMotorDetailsRows(PdfWriter,Document,float[],Quotation)
+- void addParticulars(PdfWriter,Document,Quotation)
+- void addParticularsTableHeader(PdfWriter,Document,float[])
+- void addBorderToCell(PdfPCell)
+- void addParticularsRowsForGroups(PdfWriter,Document,float[],Quotation)
+- void addParticularsRows(PdfWriter,Document,float[],Quotation)
+}
+
+
+interface com.bms.bmsapi.repository.QuotationRepository {
+~ List<Quotation> findAllByOrderByCreatedDateDesc()
+~ List<Quotation> findByQuotationUniqueID(String)
+~ List<Quotation> findAll(Specification<Quotation>)
+~ Long getNextRefSeqValue()
+~ List<Object[]> getLatestRevision(String)
+~ List<Object[]> getLatestQuotations()
+}
+
+class com.bms.bmsapi.dto.ClientDTO {
+~ int clientDetailsID
+~ String clientName
+~ String refNoPrefix
+~ String contactName
+~ String email
+~ String phone
+~ String prNumber
+~ String address
+~ String addressLine2
+~ String addressLine3
++ void setAddress(String)
++ void setAddressLine2(String)
++ void setAddressLine3(String)
+}
+
+
+enum com.bms.service.QuotationParticularsType {
++  ITEMS_ONLY
++  GROUPS
+- String type
++ String getType()
+}
+
+
+class com.bms.bmsapi.repository.model.ClientDetails {
+- Integer clientDetailsID
+- String clientName
+- String refNoPrefix
+- String contactName
+- String email
+- String phone
+- String prNumber
+- String address
+- String addressLine2
+- String addressLine3
+}
+
+class com.bms.bmsapi.repository.QuotationSpecification {
++ {static} Specification<Quotation> byRefNumberLike(String)
++ {static} Specification<Quotation> byCreatedDateBetween(Date,Date)
++ {static} Specification<Quotation> byClientEntityLike(String)
++ {static} Specification<Quotation> bySubjectLike(String)
++ {static} Specification<Quotation> byStatusLike(String)
++ {static} Specification<Quotation> byPONumberLike(String)
++ {static} Specification<Quotation> byPOAmountEquals(String)
++ {static} Specification<Quotation> byPODateBetween(Date,Date)
++ {static} Specification<Quotation> byClientDetails(String,String,String,String)
++ {static} Specification<Quotation> byMotorDetails(String,String,String)
++ {static} Specification<Quotation> byParticulars(String,String,String)
++ {static} Specification<Quotation> distinctByRefNumber()
+- {static} String likePattern(String)
+}
+
+class com.bms.bmsapi.controller.ClientController {
+~ ClientService clientService
++ List<ClientDTO> getClientList()
++ void createClient(ClientDTO)
++ void updateClient(ClientDTO)
+}
+
+
+class com.bms.bmsapi.dto.MotorDetailDTO {
+- Integer motorDetailId
+- String make
+- String serialNumber
+- String frameType
+- String insulationClass
+}
+
+interface com.bms.service.ReportsService {
++ ReportResultsDTO getResults(ReportDTO,int,int,String,String)
+}
+
+class com.bms.bmsapi.dto.BasicDetailsDTO {
+- String serviceReportNo
+- String ogpNo
+- String serviceReportDate
+- String ogpDate
+}
+
+class com.bms.bmsapi.BmsApiApplication {
++ {static} void main(String[])
+- {static} SpringApplicationBuilder build(SpringApplicationBuilder)
+# SpringApplicationBuilder configure(SpringApplicationBuilder)
++ void init()
+}
+
+interface com.bms.bmsapi.repository.BasicDetailsRepository {
+}
+class com.bms.service.export.SimplePDFBox {
++ {static} void main(String[])
++ {static} void addRow(PDPageContentStream,GlobalSetting,int,float,float)
+}
+
+class com.bms.bmsapi.repository.model.Quotation {
+- Integer quotationID
+- String quotationUniqueID
+- String quotationName
+- Date createdDate
+- String status
+- String refNumber
+- String typeOfOffer
+- String clientEntity
+- String subject
+- String content
+- String poNumber
+- String poAmount
+- Date poDate
+- Integer revision
+- Timestamp updatedDate
+- QuotationClientDetails clientDetails
+- QuotationParticulars quotationParticulars
+- List<QuotationScopeOfWork> quotationScopeOfWork
+- List<QuotationTermsAndConditions> quotationTermsAndConditions
+- List<MotorDetails> motorDetails
+}
+
+enum com.bms.service.Entity {
++  VIKAS_ELECTRICALS
++  VIKAS_PIONEERS
+- String id
+- String fullName
++ String getId()
++ void setId(String)
++ String getFullName()
++ void setFullName(String)
++ {static} Entity getEntity(String)
+}
+
+
+class com.bms.bmsapi.dto.QuotationScopeOfWorkDTO {
+- Integer quotationScopeOfWorkId
+- String quotationScopeOfWorkName
+- String scopeOfWork
+}
+
+class com.bms.bmsapi.handlers.ApiExceptionHandler {
++ ResponseEntity<ErrorResponse> handleNoHandlerFoundException(NoDataFoundException,HttpServletRequest)
++ ResponseEntity<ErrorResponse> handleBMSServiceException(BMSServiceException,HttpServletRequest)
++ ResponseEntity<ErrorResponse> handleException(Exception,HttpServletRequest)
+}
+
+class com.bms.bmsapi.dto.ErrorResponse {
+- String errorCode
+- String message
+}
+
+class com.bms.bmsapi.repository.model.MotorDetails {
+- Integer motorDetailsID
+- String motorDetailsName
+- String wattage
+- String volts
+- String rpm
+- String frame
+- String slno
+- String machineNumber
+- String hsnCode
+- String make
+- String additionalDetails
+- Quotation quotation
+- String rating
+}
+
+class com.bms.bmsapi.controller.TermsAndConditionsController {
+~ TermsAndConditionsService termsAndConditionsService
++ List<TermsAndConditionsDTO> getTermsAndConditionsList()
++ void createTermsAndConditions(TermsAndConditionsDTO)
++ void updateTermsAndConditions(TermsAndConditionsDTO)
++ void deleteTermsAndConditions(Integer)
+}
+
+
+interface com.bms.service.TermsAndConditionsService {
++ List<TermsAndConditionsDTO> getTermsAndConditionsList()
++ void updateTermsAndConditions(TermsAndConditionsDTO)
++ void createTermsAndConditions(TermsAndConditionsDTO)
++ TermsAndConditionsDTO getTermsAndConditions(Integer)
++ void deleteTermsAndConditions(Integer)
+}
+
+class com.bms.service.BMSServiceException {
+- {static} long serialVersionUID
+}
+
+class com.bms.bmsapi.dto.QuotationTermsAndConditionsDTO {
+- Integer quotationTermsAndConditionsID
+- String termsAndConditions
+}
+
+class com.bms.bmsapi.repository.model.QuotationParticularGroups {
+- Integer quotationParticularsGroupId
+- String name
+- Double total
+- String totalLabel
+- Double deductions
+- Double discountPercent
+- Double discountAmount
+- String discountLabel
+- Double grandTotal
+- String grandTotalLabel
+- List<QuotationParticularItems> quotationParticularItems
+- List<QuotationParticularGroupText> quotationParticularGroupTexts
+- QuotationParticulars quotationParticulars
+}
+
+class com.bms.bmsapi.dto.QuotationParticularsGroupsDTO {
+- Integer quotationParticularsGroupId
+- String name
+- Double total
+- String totalLabel
+- Double deductions
+- Double discountPercent
+- Double discountAmount
+- String discountLabel
+- Double grandTotal
+- String grandTotalLabel
+- List<QuotationParticularItemsDTO> quotationParticularItems
+- List<QuotationParticularGroupTextDTO> quotationParticularGroupTexts
+}
+
+class com.bms.bmsapi.repository.model.QuotationParticulars {
+- Integer quotationParticularId
+- Double total
+- String totalLabel
+- Double deductions
+- String deductionsLabel
+- Double discountPercent
+- Double discountAmount
+- String discountLabel
+- Double grandTotal
+- String grandTotalLabel
+- List<QuotationParticularItems> quotationParticularItems
+- List<QuotationParticularGroups> quotationParticularGroups
+- Quotation quotation
+}
+
+class com.bms.service.ClientServiceImpl {
+- ClientRepository clientRepository
++ List<ClientDTO> getClients()
++ void updateClient(ClientDTO)
++ void createClient(ClientDTO)
++ ClientDTO getClient(Integer)
+}
+
+
+interface com.bms.bmsapi.repository.ScopeOfWorkRepository {
+}
+class com.bms.service.export.ITextLegacyHeaderFooterPageEvent {
+- String staticWebSiteURL
++ void onStartPage(PdfWriter,Document)
++ void onEndPage(PdfWriter,Document)
++ void onCloseDocument(PdfWriter,Document)
+}
+
+
+class com.bms.service.TermsAndConditionsServiceImpl {
+- TermsAndConditionsRepository termsAndConditionsRepository
++ void deleteTermsAndConditions(Integer)
++ List<TermsAndConditionsDTO> getTermsAndConditionsList()
++ void updateTermsAndConditions(TermsAndConditionsDTO)
++ void createTermsAndConditions(TermsAndConditionsDTO)
++ TermsAndConditionsDTO getTermsAndConditions(Integer)
+}
+
+
+class com.bms.service.ReportsServiceImpl {
+~ SimpleDateFormat format
+- QuotationRepository quotationRepository
++ ReportResultsDTO getResults(ReportDTO,int,int,String,String)
+- ReportDTO createBaseDTO(Quotation,String)
+- Specification<Quotation> getQuotationSpecification(ReportDTO)
+- void populateMotorData(ReportDTO,MotorDetails)
+- void populateItemData(ReportDTO,QuotationParticularItems)
+}
+
+
+interface com.bms.bmsapi.repository.TermsAndConditionsRepository {
+}
+class com.bms.bmsapi.dto.QuotationParticularItemsDTO {
+- Integer quotationParticularItemId
+- String serialNumber
+- String particulars
+- String uom
+- int quantity
+- Double rate
+- Double amount
+}
+
+class com.bms.bmsapi.controller.AuthController {
++ ResponseEntity<?> login(LoginRequest)
+}
+
+interface com.bms.service.BasicDetailsService {
+~ List<BasicDetailsDTO> getAllBasicDetails()
+~ void createBasicDetails(BasicDetailsDTO)
+~ void updateBasicDetails(BasicDetailsDTO)
+}
+
+class com.bms.bmsapi.BmsConfiguration {
+}
+interface com.bms.service.ScopeOfWorkService {
++ List<ScopeOfWorkDTO> getScopeOfWorks()
++ void updateScopeOfWork(ScopeOfWorkDTO)
++ void createScopeOfWork(ScopeOfWorkDTO)
++ ScopeOfWorkDTO getScopeOfWork(Integer)
++ void deleteScopeOfWork(Integer)
+}
+
+class com.bms.bmsapi.dto.TermsAndConditionsDTO {
+~ int termsAndConditionsID
+~ String termsAndConditionsName
+~ String termsAndConditions
+}
+
+enum com.bms.service.TypeOfOffer {
++  QUOTATION
++  TECHNICAL_OFFER
++  BUDGETARY_OFFER
+~ String id
+~ String offerName
++ String getID()
++ String getOfferName()
++ {static} TypeOfOffer getTypeOfOffer(String)
+}
+
+
+class com.bms.bmsapi.controller.ScopeOfWorkController {
+~ ScopeOfWorkService scopeOfWorkService
++ List<ScopeOfWorkDTO> getScopesOfWorkList()
++ void updateScopeOfWork(ScopeOfWorkDTO)
++ void createScopeOfWork(ScopeOfWorkDTO)
++ void deleteScopeOfWork(Integer)
+}
+
+
+class com.bms.bmsapi.dto.QuotationParticularGroupTextDTO {
+- Integer quotationParticularGroupTextId
+- String text
+}
+
+class com.bms.service.export.GlobalSetting {
+~ float pageMargin
+~ float pageWidth
+~ float presentLeftXCordinate
+~ float presentTopYCordinate
+~ float paddingBottom
++ void shiftY(float)
++ void shiftXWithoutPadding(float)
++ void shiftXToLineStart()
+}
+
+
+class com.bms.bmsapi.controller.QuotationController {
+~ QuotationService quotationService
++ List<QuotationDTO> quotationList()
++ QuotationDTO getQuotation(Integer)
++ QuotationDTO addQuotation(QuotationDTO)
++ QuotationDTO updateQuotation(QuotationDTO)
++ ResponseEntity<InputStreamResource> updateQuotation(Integer,String)
+}
+
+
+class com.bms.service.ScopeOfWorkServiceImpl {
+- ScopeOfWorkRepository scopeOfWorkRepository
++ void deleteScopeOfWork(Integer)
++ List<ScopeOfWorkDTO> getScopeOfWorks()
++ void updateScopeOfWork(ScopeOfWorkDTO)
++ void createScopeOfWork(ScopeOfWorkDTO)
++ ScopeOfWorkDTO getScopeOfWork(Integer)
+}
+
+
+class com.bms.service.NoDataFoundException {
+- {static} long serialVersionUID
+}
+
+class com.bms.bmsapi.repository.model.BasicDetails {
+- String serviceReportNo
+- String ogpNo
+- String serviceReportDate
+- String ogpDate
+}
+
+class com.bms.bmsapi.dto.ScopeOfWorkDTO {
+~ int scopeOfWorkID
+~ String scopeOfWorkName
+~ String scopeOfWork
+}
+
+class com.bms.bmsapi.repository.model.QuotationScopeOfWork {
+- Integer quotationScopeOfWorkId
+- String scopeOfWorkName
+- String scopeOfWork
+- Quotation quotation
+}
+
+class com.bms.bmsapi.dto.ExportDO {
+~ ByteArrayOutputStream outputStream
+~ String fileName
+}
+
+class com.bms.bmsapi.repository.model.QuotationParticularGroupText {
+- Integer quotationParticularGroupTextId
+- String text
+- QuotationParticularGroups quotationParticularGroups
+}
+
+class com.bms.bmsapi.repository.model.MotorDetail {
+- Integer motorDetailId
+- String make
+- String serialNumber
+- String frameType
+- String insulationClass
+}
+
+class com.bms.bmsapi.dto.ReportResultsDTO {
+~ int page
+~ int limit
+~ int total
+~ String column
+~ String order
+~ List<ReportDTO> results
+}
+
+class com.bms.bmsapi.dto.MotorDetailsDTO {
+- Integer motorDetailsID
+- String motorDetailsName
+- String wattage
+- String volts
+- String rpm
+- String frame
+- String slno
+- String machineNumber
+- String hsnCode
+- String make
+- String additionalDetails
+- String rating
+}
+
+class com.bms.bmsapi.dto.QuotationParticularsDTO {
+- Integer quotationParticularId
+- Double total
+- String totalLabel
+- Double deductions
+- String deductionsLabel
+- Double discountPercent
+- Double discountAmount
+- String discountLabel
+- Double grandTotal
+- String grandTotalLabel
+- List<QuotationParticularItemsDTO> quotationParticularItems
+- List<QuotationParticularsGroupsDTO> quotationParticularsGroups
+}
+
+interface com.bms.bmsapi.repository.ClientRepository {
+}
+class com.bms.bmsapi.repository.model.QuotationTermsAndConditions {
+- Integer auotationTermsAndConditionsId
+- String termsAndConditions
+- Quotation quotation
+}
+
+class com.bms.service.export.ExcelExportServiceImpl {
+- String staticWebSiteURL
+- float rowHeight
++ ExportDO export(Quotation)
++ {static} int poiWidthToPixels(double)
+- void addFooter(PageDetails,HSSFWorkbook,HSSFSheet,Quotation)
+- void addTermsAndConditions(PageDetails,HSSFWorkbook,HSSFSheet,Quotation)
+- void addScope(PageDetails,HSSFWorkbook,HSSFSheet,Quotation)
+- void addParticularsDetails(PageDetails,HSSFWorkbook,HSSFSheet,Quotation)
+- void addMotorDetails(PageDetails,HSSFWorkbook,HSSFSheet,Quotation)
+- void addClientDetails(PageDetails,HSSFWorkbook,HSSFSheet,Quotation)
+- void addHeader(PageDetails,HSSFWorkbook,HSSFSheet,Quotation)
+- byte[] getPicture(String)
+- double getTotalAmout(Quotation)
+}
+
+
+class com.bms.service.export.ExcelExportServiceImpl$PageDetails {
+~ int presentRow
+~ int startColumn
+~ int endColumn
++ int nextRow()
++ int middleColumn()
+}
+
+
+class com.bms.bmsapi.repository.model.QuotationClientDetails {
+- Integer clientDetailsID
+- String clientName
+- String contactName
+- String email
+- String phone
+- String prNumber
+- String address
+- String addressLine2
+- String addressLine3
+- Quotation quotation
+}
+
+class com.bms.bmsapi.repository.model.QuotationParticularItems {
+- Integer quotationParticularItemId
+- String serialNumber
+- String particulars
+- String uom
+- int quantity
+- Double rate
+- Double amount
+- QuotationParticulars quotationParticulars
+- QuotationParticularGroups quotationParticularGroups
+}
+
+class com.bms.bmsapi.controller.ReportsController {
+~ ReportsService reportsService
++ ReportResultsDTO getFilterQuotationList(ReportDTO,int,int,String,String)
+}
+
+
+class com.bms.bmsapi.dto.QuotationDTO {
+- Integer quotationID
+- String quotationUniqueID
+- String refNumber
+- String quotationName
+- Date createdDate
+- String status
+- String typeOfOffer
+- String entity
+- String subject
+- String content
+- String poNumber
+- String poAmount
+- Date poDate
+- int revision
+- Date updatedDate
+- List<QuotationRevisionDTO> revisionList
+- ClientDTO clientDetails
+- QuotationParticularsDTO quotationParticulars
+- List<QuotationScopeOfWorkDTO> quotationScopeOfWorks
+- List<QuotationTermsAndConditionsDTO> quotationTermsAndConditions
+- List<MotorDetailsDTO> MotorDetails
+}
+
+
+
+com.bms.service.export.ExportService <|.. com.bms.service.export.PDFBoxExportServiceImpl
+com.bms.service.BasicDetailsService <|.. com.bms.service.BasicDetailsServiceImpl
+com.bms.service.QuotationService <|.. com.bms.service.QuotationServiceImpl
+com.bms.bmsapi.dto.Cloneable <|.. com.bms.bmsapi.dto.ReportDTO
+com.bms.service.export.ExportService <|.. com.bms.service.export.ITextLegacyExportServiceImpl
+org.springframework.data.jpa.repository.JpaRepository <|-- com.bms.bmsapi.repository.QuotationRepository
+org.springframework.data.jpa.repository.JpaSpecificationExecutor <|-- com.bms.bmsapi.repository.QuotationRepository
+org.springframework.boot.web.servlet.support.SpringBootServletInitializer <|-- com.bms.bmsapi.BmsApiApplication
+org.springframework.data.jpa.repository.JpaRepository <|-- com.bms.bmsapi.repository.BasicDetailsRepository
+com.bms.service.Exception <|-- com.bms.service.BMSServiceException
+com.bms.service.ClientService <|.. com.bms.service.ClientServiceImpl
+org.springframework.data.jpa.repository.JpaRepository <|-- com.bms.bmsapi.repository.ScopeOfWorkRepository
+com.lowagie.text.pdf.PdfPageEventHelper <|-- com.bms.service.export.ITextLegacyHeaderFooterPageEvent
+com.bms.service.TermsAndConditionsService <|.. com.bms.service.TermsAndConditionsServiceImpl
+com.bms.service.ReportsService <|.. com.bms.service.ReportsServiceImpl
+org.springframework.data.jpa.repository.JpaRepository <|-- com.bms.bmsapi.repository.TermsAndConditionsRepository
+com.bms.service.ScopeOfWorkService <|.. com.bms.service.ScopeOfWorkServiceImpl
+com.bms.service.Exception <|-- com.bms.service.NoDataFoundException
+org.springframework.data.jpa.repository.JpaRepository <|-- com.bms.bmsapi.repository.ClientRepository
+com.bms.service.export.ExportService <|.. com.bms.service.export.ExcelExportServiceImpl
+com.bms.service.export.ExcelExportServiceImpl +.. com.bms.service.export.ExcelExportServiceImpl$PageDetails
+@enduml
